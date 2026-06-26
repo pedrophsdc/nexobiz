@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal do Cliente — NexoBiz</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a10;--bg2:#11111a;--bg3:#181825;--bg4:#1e1e2e;
+  --border:#252535;--border2:#303048;
+  --text:#eeeef8;--text2:#9898b8;--text3:#5a5a78;
+  --accent:#7c6fff;--accent2:#5b52d6;--accent3:#a09aff;
+  --green:#22c55e;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;--teal:#14b8a6;
+  --radius:14px;--radius-sm:9px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;overflow-x:hidden}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ── AUTH PAGES ── */
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(ellipse at 30% 0%,rgba(124,111,255,.1) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 100%,rgba(20,184,166,.07) 0%,transparent 50%),
+             var(--bg)}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:100%;max-width:430px}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo-icon{width:58px;height:58px;background:linear-gradient(135deg,var(--accent),var(--teal));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;margin:0 auto 14px;box-shadow:0 8px 24px rgba(124,111,255,.3)}
+.auth-logo h1{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.auth-logo p{font-size:13px;color:var(--text3);margin-top:5px}
+.auth-subtitle{font-size:12px;background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.2);color:var(--accent3);padding:8px 12px;border-radius:8px;text-align:center;margin-bottom:20px}
+.auth-tabs{display:flex;gap:6px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:22px}
+.auth-tab{flex:1;padding:8px;border:none;background:none;color:var(--text3);border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;transition:all .18s}
+.auth-tab.active{background:var(--bg4);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.auth-panel{display:none}
+.auth-panel.active{display:block}
+
+/* ── FORMS ── */
+.fg{margin-bottom:15px}
+.fl{display:block;font-size:11px;color:var(--text2);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
+.fi,.fs{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .18s}
+.fi:focus,.fs:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--text3)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err-box{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--red);padding:10px 13px;border-radius:9px;font-size:13px;margin-bottom:14px;display:none}
+.ok-box{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);padding:10px 13px;border-radius:9px;font-size:13px;margin-bottom:14px;display:none}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:13px;font-weight:600;transition:all .18s}
+.btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg4)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:var(--accent2);color:#fff;box-shadow:0 4px 14px rgba(124,111,255,.25)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--accent3),var(--accent));box-shadow:0 4px 18px rgba(124,111,255,.4)}
+.btn-ghost{background:none;border-color:transparent;color:var(--text3)}
+.btn-ghost:hover{color:var(--text);background:var(--bg3);border-color:var(--border)}
+.btn-full{width:100%;justify-content:center;padding:11px 16px;font-size:14px}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:7px;width:34px;height:34px;justify-content:center}
+.btn-danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);color:var(--red)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+.link-btn{background:none;border:none;color:var(--accent3);cursor:pointer;font-size:13px;text-decoration:underline}
+
+/* ── DASHBOARD LAYOUT ── */
+.dash-wrap{flex:1;flex-direction:column}
+.topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;position:sticky;top:0;z-index:50}
+.topbar-logo{display:flex;align-items:center;gap:9px}
+.topbar-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--teal));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.topbar-name{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.topbar-portal{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px}
+.topbar-sep{height:28px;width:1px;background:var(--border);margin:0 4px}
+.topbar-user{display:flex;align-items:center;gap:9px;margin-left:auto}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.dash-nav{display:flex;gap:2px;margin-left:16px}
+.dash-navbtn{display:flex;align-items:center;gap:6px;padding:6px 12px;border:none;background:none;color:var(--text3);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .18s}
+.dash-navbtn:hover{background:var(--bg3);color:var(--text)}
+.dash-navbtn.active{background:rgba(124,111,255,.15);color:var(--accent3)}
+.dash-content{padding:28px;flex:1}
+.dash-pg{display:none}
+.dash-pg.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.card-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title i{font-size:18px;color:var(--accent3)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+
+/* ── STAT CARDS ── */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .2s}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.si-purple{background:rgba(124,111,255,.15);color:var(--accent3)}
+.si-green{background:rgba(34,197,94,.15);color:var(--green)}
+.si-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.si-blue{background:rgba(59,130,246,.15);color:var(--blue)}
+.si-teal{background:rgba(20,184,166,.15);color:var(--teal)}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:6px}
+.stat-value{font-size:28px;font-weight:800;letter-spacing:-.6px}
+.stat-sub{font-size:12px;color:var(--text3);margin-top:5px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.bg{background:rgba(34,197,94,.13);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.br{background:rgba(239,68,68,.13);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.ba{background:rgba(245,158,11,.13);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.bb{background:rgba(59,130,246,.13);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.bp{background:rgba(20,184,166,.13);color:var(--teal);border:1px solid rgba(20,184,166,.2)}
+
+/* ── APPT ITEMS ── */
+.appt-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.appt-item:last-child{border-bottom:none}
+.appt-date-box{min-width:52px;text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:6px 8px}
+.appt-date-d{font-size:20px;font-weight:800;line-height:1}
+.appt-date-m{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+.appt-info{flex:1;min-width:0}
+.appt-svc{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appt-meta{font-size:12px;color:var(--text3);margin-top:3px}
+.appt-val{font-size:14px;font-weight:700;color:var(--green);text-align:right;white-space:nowrap}
+
+/* ── BOOK FLOW ── */
+.book-step{display:none}
+.book-step.active{display:block}
+.step-header{margin-bottom:24px}
+.step-title{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.step-sub{font-size:13px;color:var(--text3);margin-top:4px}
+.step-indicator{display:flex;align-items:center;gap:8px;margin-bottom:28px}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--border);background:var(--bg3);color:var(--text3);transition:all .25s;flex-shrink:0}
+.step-dot.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-dot.active{border-color:var(--accent);color:var(--accent3)}
+.step-line{flex:1;height:2px;background:var(--border);border-radius:2px;transition:background .25s}
+.step-line.done{background:var(--accent)}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.svc-card{border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.svc-card:hover{border-color:var(--border2);background:var(--bg4)}
+.svc-card.selected{border-color:var(--accent);background:rgba(124,111,255,.1)}
+.svc-card-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.svc-card-price{font-size:13px;color:var(--green);font-weight:600}
+.time-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.time-slot{border:2px solid var(--border);border-radius:9px;padding:10px;cursor:pointer;transition:all .18s;text-align:center;font-size:13px;font-weight:600;background:var(--bg3);color:var(--text2)}
+.time-slot:hover{border-color:var(--border2);color:var(--text);background:var(--bg4)}
+.time-slot.selected{border-color:var(--accent);background:rgba(124,111,255,.12);color:var(--accent3)}
+.time-slot.occupied{opacity:.35;cursor:not-allowed;pointer-events:none;background:var(--bg);border-style:dashed}
+.confirm-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+.confirm-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.confirm-row:last-child{border-bottom:none}
+.confirm-label{font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.confirm-val{font-size:13px;font-weight:600}
+.success-wrap{text-align:center;padding:30px 0}
+.success-icon{width:72px;height:72px;background:rgba(34,197,94,.12);border:2px solid rgba(34,197,94,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--green);margin:0 auto 20px}
+
+/* ── DATE PICKER ── */
+.cal-mini-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-mini-label{font-size:14px;font-weight:700}
+.cal-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-mini-dn{text-align:center;padding:6px 2px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.cal-mini-day{text-align:center;padding:8px 4px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s;border:1px solid transparent}
+.cal-mini-day:hover{background:var(--bg4);color:var(--text)}
+.cal-mini-day.today{color:var(--accent3);font-weight:700}
+.cal-mini-day.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cal-mini-day.disabled{opacity:.25;cursor:not-allowed;pointer-events:none}
+.cal-mini-day.other{opacity:.3}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.pt{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.ps{font-size:13px;color:var(--text3);margin-top:3px}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty i{font-size:42px;display:block;margin-bottom:12px;opacity:.25}
+.empty p{font-size:14px}
+.empty small{font-size:12px;margin-top:4px;display:block;opacity:.7}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:10px;font-size:13px;z-index:9999;display:flex;align-items:center;gap:9px;pointer-events:none;opacity:0;transition:opacity .3s}
+
+/* ── SECTION ── */
+.section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;margin-top:24px}
+.section-title:first-child{margin-top:0}
+.divider{text-align:center;color:var(--text3);font-size:12px;margin:16px 0;position:relative}
+.divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border)}
+.divider span{background:var(--bg2);padding:0 10px;position:relative}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .dash-content{padding:16px}
+  .dash-nav{display:none}
+  .topbar{padding:0 16px}
+  .auth-card{padding:26px}
+  .frow{grid-template-columns:1fr}
+  .svc-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:420px){
+  .svc-grid{grid-template-columns:1fr}
+  .time-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     SCREEN 1: AUTH (Login / Cadastro)
+════════════════════════════════════ -->
+<div id="SC_AUTH" class="screen active auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="ti ti-calendar-heart"></i></div>
+      <h1>NexoBiz</h1>
+      <p>Portal do Cliente</p>
+    </div>
+    <div class="auth-subtitle">
+      <i class="ti ti-sparkles"></i> Agende seus serviços com facilidade
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchTab('cadastro')">Criar conta</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tab-login" class="auth-panel active">
+      <div id="login-err" class="err-box"></div>
+      <div class="fg">
+        <label class="fl">E-mail</label>
+        <input type="email" id="l-email" class="fi" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doClientLogin()">
+      </div>
+      <div class="fg">
+        <label class="fl">Senha</label>
+        <input type="password" id="l-pass" class="fi" placeholder="••••••••" onkeydown="if(event.key==='Enter')doClientLogin()">
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:4px" onclick="doClientLogin()">
+        <i class="ti ti-login"></i> Entrar no Portal
+      </button>
+      <div style="margin-top:14px;text-align:center">
+        <button class="link-btn" onclick="showForgot()" style="color:var(--text3)">Esqueci minha senha</button>
+      </div>
+    </div>
+
+    <!-- CADASTRO -->
+    <div id="tab-cadastro" class="auth-panel">
+      <div id="cad-err" class="err-box"></div>
+      <div class="fg">
+        <label class="fl">Nome completo *</label>
+        <input id="c-name" class="fi" placeholder="Seu nome">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">E-mail *</label>
+          <input type="email" id="c-email" class="fi" placeholder="seu@email.com">
+        </div>
+        <div class="fg">
+          <label class="fl">Telefone</label>
+          <input id="c-tel" class="fi" placeholder="(11) 9 9999-9999">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Senha *</label>
+          <input type="password" id="c-pass" class="fi" placeholder="Mínimo 6 caracteres">
+        </div>
+        <div class="fg">
+          <label class="fl">Confirmar senha *</label>
+          <input type="password" id="c-pass2" class="fi" placeholder="Repita a senha">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doClientRegister()">
+        <i class="ti ti-user-check"></i> Criar minha conta
+      </button>
+    </div>
+
+    <!-- ESQUECI SENHA (preparado para futura integração) -->
+    <div id="tab-forgot" class="auth-panel">
+      <div id="forgot-ok" class="ok-box"></div>
+      <div id="forgot-err" class="err-box"></div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Informe seu e-mail cadastrado e enviaremos as instruções de recuperação.</p>
+      <div class="fg">
+        <label class="fl">E-mail</label>
+        <input type="email" id="f-email" class="fi" placeholder="seu@email.com">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doForgot()">
+        <i class="ti ti-send"></i> Enviar instruções
+      </button>
+      <div style="margin-top:14px;text-align:center">
+        <button class="link-btn" onclick="switchTab('login')"><i class="ti ti-arrow-left" style="font-size:12px"></i> Voltar ao login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN 2: DASHBOARD DO CLIENTE
+════════════════════════════════════ -->
+<div id="SC_DASH" class="screen dash-wrap" style="flex-direction:column">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon"><i class="ti ti-calendar-heart"></i></div>
+      <div>
+        <div class="topbar-name">NexoBiz</div>
+        <div class="topbar-portal">Portal do Cliente</div>
+      </div>
+    </div>
+    <div class="topbar-sep"></div>
+    <nav class="dash-nav">
+      <button class="dash-navbtn active" onclick="dashNav('inicio',this)"><i class="ti ti-home"></i> Início</button>
+      <button class="dash-navbtn" onclick="dashNav('agenda',this)"><i class="ti ti-calendar"></i> Meus Agendamentos</button>
+      <button class="dash-navbtn" onclick="dashNav('historico',this)"><i class="ti ti-history"></i> Histórico</button>
+      <button class="dash-navbtn" onclick="dashNav('agendar',this)"><i class="ti ti-calendar-plus"></i> Agendar</button>
+    </nav>
+    <div class="topbar-user">
+      <div style="text-align:right;display:none" id="user-info-desktop">
+        <div style="font-size:13px;font-weight:600" id="tb-name">—</div>
+        <div style="font-size:11px;color:var(--text3)" id="tb-email">—</div>
+      </div>
+      <div class="avatar" id="tb-av">?</div>
+      <button class="btn btn-ghost btn-icon" onclick="clientLogout()" title="Sair">
+        <i class="ti ti-logout" style="font-size:16px"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE NAV -->
+  <div style="display:flex;gap:2px;padding:10px 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto" class="mobile-nav" id="mobileNav">
+    <button class="dash-navbtn active" onclick="dashNav('inicio',this)" style="white-space:nowrap"><i class="ti ti-home"></i> Início</button>
+    <button class="dash-navbtn" onclick="dashNav('agenda',this)" style="white-space:nowrap"><i class="ti ti-calendar"></i> Agendamentos</button>
+    <button class="dash-navbtn" onclick="dashNav('historico',this)" style="white-space:nowrap"><i class="ti ti-history"></i> Histórico</button>
+    <button class="dash-navbtn" onclick="dashNav('agendar',this)" style="white-space:nowrap"><i class="ti ti-calendar-plus"></i> Agendar</button>
+  </div>
+
+  <div class="dash-content">
+
+    <!-- ── PG INÍCIO ── -->
+    <div id="pg-inicio" class="dash-pg active">
+      <div class="ph">
+        <div>
+          <div class="pt" id="greet-msg">Olá!</div>
+          <div class="ps">Bem-vindo ao seu portal de agendamentos</div>
+        </div>
+        <button class="btn btn-primary" onclick="dashNav('agendar',null)">
+          <i class="ti ti-calendar-plus"></i> Novo Agendamento
+        </button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-icon si-blue"><i class="ti ti-calendar"></i></div>
+          <div class="stat-label">Próximos</div>
+          <div class="stat-value" id="st-prox">0</div>
+          <div class="stat-sub">agendamentos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-purple"><i class="ti ti-check"></i></div>
+          <div class="stat-label">Concluídos</div>
+          <div class="stat-value" id="st-conc">0</div>
+          <div class="stat-sub">serviços realizados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-teal"><i class="ti ti-scissors"></i></div>
+          <div class="stat-label">Total</div>
+          <div class="stat-value" id="st-total">0</div>
+          <div class="stat-sub">agendamentos feitos</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-calendar-event"></i> Próximos Agendamentos</div>
+          <div id="home-proximos">
+            <div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento futuro</p><small><button class="link-btn" onclick="dashNav('agendar',null)">Agendar agora</button></small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-clock-history"></i> Últimos Serviços</div>
+          <div id="home-ultimos">
+            <div class="empty"><i class="ti ti-history"></i><p>Nenhum serviço realizado</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PG MEUS AGENDAMENTOS ── -->
+    <div id="pg-agenda" class="dash-pg">
+      <div class="ph">
+        <div>
+          <div class="pt">Meus Agendamentos</div>
+          <div class="ps">Futuros e pendentes</div>
+        </div>
+        <button class="btn btn-primary" onclick="dashNav('agendar',null)">
+          <i class="ti ti-plus"></i> Novo
+        </button>
+      </div>
+      <div class="card">
+        <div id="agenda-list">
+          <div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento ativo</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PG HISTÓRICO ── -->
+    <div id="pg-historico" class="dash-pg">
+      <div class="ph">
+        <div>
+          <div class="pt">Histórico</div>
+          <div class="ps">Todos os seus agendamentos</div>
+        </div>
+      </div>
+      <div class="card">
+        <div id="historico-list">
+          <div class="empty"><i class="ti ti-history"></i><p>Nenhum histórico disponível</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PG AGENDAR ── -->
+    <div id="pg-agendar" class="dash-pg">
+      <div class="step-indicator" id="step-indicator">
+        <div class="step-dot active" id="dot-1">1</div>
+        <div class="step-line" id="line-12"></div>
+        <div class="step-dot" id="dot-2">2</div>
+        <div class="step-line" id="line-23"></div>
+        <div class="step-dot" id="dot-3">3</div>
+        <div class="step-line" id="line-34"></div>
+        <div class="step-dot" id="dot-4">4</div>
+      </div>
+
+      <!-- STEP 1: SERVIÇO -->
+      <div id="book-step-1" class="book-step active">
+        <div class="step-header">
+          <div class="step-title">Escolha o serviço</div>
+          <div class="step-sub">Selecione o que você deseja agendar</div>
+        </div>
+        <div class="svc-grid" id="svc-grid"></div>
+        <div style="margin-top:24px;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="goStep(2)" id="btn-step1">
+            Próximo <i class="ti ti-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: DATA -->
+      <div id="book-step-2" class="book-step">
+        <div class="step-header">
+          <div class="step-title">Escolha a data</div>
+          <div class="step-sub">Selecione o dia para o seu agendamento</div>
+        </div>
+        <div class="card" style="max-width:380px">
+          <div class="cal-mini-header">
+            <button class="btn btn-icon" onclick="calPrev()"><i class="ti ti-chevron-left"></i></button>
+            <div class="cal-mini-label" id="cal-label">—</div>
+            <button class="btn btn-icon" onclick="calNext()"><i class="ti ti-chevron-right"></i></button>
+          </div>
+          <div class="cal-mini-grid">
+            <div class="cal-mini-dn">Dom</div><div class="cal-mini-dn">Seg</div><div class="cal-mini-dn">Ter</div>
+            <div class="cal-mini-dn">Qua</div><div class="cal-mini-dn">Qui</div><div class="cal-mini-dn">Sex</div>
+            <div class="cal-mini-dn">Sáb</div>
+          </div>
+          <div class="cal-mini-grid" id="cal-grid" style="margin-top:4px"></div>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px">
+          <button class="btn" onclick="goStep(1)"><i class="ti ti-arrow-left"></i> Voltar</button>
+          <button class="btn btn-primary" onclick="goStep(3)" id="btn-step2">
+            Próximo <i class="ti ti-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: HORÁRIO -->
+      <div id="book-step-3" class="book-step">
+        <div class="step-header">
+          <div class="step-title">Escolha o horário</div>
+          <div class="step-sub" id="step3-sub">Selecione um horário disponível</div>
+        </div>
+        <div class="time-grid" id="time-grid"></div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--bg);border:2px dashed var(--border3);opacity:.5"></div>
+          <span style="font-size:12px;color:var(--text3)">Horário ocupado</span>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px">
+          <button class="btn" onclick="goStep(2)"><i class="ti ti-arrow-left"></i> Voltar</button>
+          <button class="btn btn-primary" onclick="goStep(4)" id="btn-step3">
+            Próximo <i class="ti ti-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: CONFIRMAÇÃO / SUCESSO -->
+      <div id="book-step-4" class="book-step">
+        <div id="confirm-view">
+          <div class="step-header">
+            <div class="step-title">Confirmar agendamento</div>
+            <div class="step-sub">Revise os detalhes antes de confirmar</div>
+          </div>
+          <div class="confirm-box">
+            <div class="confirm-row"><span class="confirm-label">Serviço</span><span class="confirm-val" id="cf-svc">—</span></div>
+            <div class="confirm-row"><span class="confirm-label">Data</span><span class="confirm-val" id="cf-date">—</span></div>
+            <div class="confirm-row"><span class="confirm-label">Horário</span><span class="confirm-val" id="cf-time">—</span></div>
+            <div class="confirm-row"><span class="confirm-label">Valor</span><span class="confirm-val" id="cf-val" style="color:var(--green)">—</span></div>
+          </div>
+          <div style="margin-top:24px;display:flex;gap:12px">
+            <button class="btn" onclick="goStep(3)"><i class="ti ti-arrow-left"></i> Voltar</button>
+            <button class="btn btn-primary" onclick="confirmBooking()">
+              <i class="ti ti-check"></i> Confirmar Agendamento
+            </button>
+          </div>
+        </div>
+
+        <div id="success-view" style="display:none">
+          <div class="success-wrap">
+            <div class="success-icon"><i class="ti ti-check"></i></div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px">Agendamento confirmado!</div>
+            <div style="font-size:14px;color:var(--text2);margin-bottom:24px">Seu horário foi reservado com sucesso.</div>
+            <div class="confirm-box" style="text-align:left;max-width:360px;margin:0 auto 24px">
+              <div class="confirm-row"><span class="confirm-label">Serviço</span><span class="confirm-val" id="ok-svc">—</span></div>
+              <div class="confirm-row"><span class="confirm-label">Data</span><span class="confirm-val" id="ok-date">—</span></div>
+              <div class="confirm-row"><span class="confirm-label">Horário</span><span class="confirm-val" id="ok-time">—</span></div>
+              <div class="confirm-row"><span class="confirm-label">Valor</span><span class="confirm-val" id="ok-val" style="color:var(--green)">—</span></div>
+              <div class="confirm-row"><span class="confirm-label">Status</span><span class="badge bb">agendado</span></div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <button class="btn" onclick="dashNav('agenda',null)">
+                <i class="ti ti-calendar"></i> Ver agendamentos
+              </button>
+              <button class="btn btn-primary" onclick="startNewBooking()">
+                <i class="ti ti-plus"></i> Novo agendamento
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pg-agendar -->
+  </div><!-- /dash-content -->
+</div><!-- /SC_DASH -->
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// SHARED STATE — integra com localStorage do NexoBiz
+// A chave 'nxb' é a mesma usada pelo painel admin
+// Ambos os arquivos usam localStorage para compartilhar dados entre abas
+// ══════════════════════════════════════════════════
+var NXB_KEY = 'nxb';
+var CLIENT_KEY = 'nxb_clients'; // nossa tabela de clientes do portal
+
+function lsGet(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){return null;} }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+// Carrega estado compartilhado do admin
+function getAdminState(){
+  var s = lsGet(NXB_KEY);
+  return s || { appts:[], clients:[], svcs:[{n:'Corte',p:45},{n:'Barba',p:30},{n:'Corte+Barba',p:65}] };
+}
+
+// Salva de volta no estado compartilhado (SÓ appts e clients, nunca outras chaves)
+function saveToAdmin(appts, adminClients){
+  var s = getAdminState();
+  s.appts = appts;
+  s.clients = adminClients;
+  lsSet(NXB_KEY, s);
+}
+
+// Banco de clientes do portal
+function getPortalClients(){ return lsGet(CLIENT_KEY) || []; }
+function savePortalClients(arr){ lsSet(CLIENT_KEY, arr); }
+
+// Cliente logado no portal
+var CP = null; // { id, name, email, tel, av, adminClientId }
+
+// ══════════════════════════════════════════════════
+// AUTENTICAÇÃO DO PORTAL
+// ══════════════════════════════════════════════════
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.auth-panel').forEach(function(p){ p.classList.remove('active'); });
+  if(tab==='login'){
+    document.querySelectorAll('.auth-tab')[0].classList.add('active');
+    document.getElementById('tab-login').classList.add('active');
+  } else if(tab==='cadastro'){
+    document.querySelectorAll('.auth-tab')[1].classList.add('active');
+    document.getElementById('tab-cadastro').classList.add('active');
+  } else if(tab==='forgot'){
+    document.getElementById('tab-forgot').classList.add('active');
+  }
+}
+
+function showForgot(){ switchTab('forgot'); }
+
+function doClientLogin(){
+  var email = document.getElementById('l-email').value.trim().toLowerCase();
+  var pass  = document.getElementById('l-pass').value;
+  var err   = document.getElementById('login-err');
+  err.style.display='none';
+  if(!email){ err.textContent='Informe o e-mail.'; err.style.display='block'; return; }
+  if(!pass){  err.textContent='Informe a senha.';  err.style.display='block'; return; }
+  var clients = getPortalClients();
+  var found = clients.find(function(c){ return c.email===email && c.pass===hashPass(pass); });
+  if(!found){ err.textContent='E-mail ou senha incorretos.'; err.style.display='block'; return; }
+  CP = found;
+  lsSet('nxb_session', { id: CP.id });
+  startPortal();
+}
+
+function doClientRegister(){
+  var name  = document.getElementById('c-name').value.trim();
+  var email = document.getElementById('c-email').value.trim().toLowerCase();
+  var tel   = document.getElementById('c-tel').value.trim();
+  var pass  = document.getElementById('c-pass').value;
+  var pass2 = document.getElementById('c-pass2').value;
+  var err   = document.getElementById('cad-err');
+  err.style.display='none';
+  if(!name){  err.textContent='Informe seu nome.';       err.style.display='block'; return; }
+  if(!email){ err.textContent='Informe o e-mail.';       err.style.display='block'; return; }
+  if(!pass||pass.length<6){ err.textContent='Senha deve ter ao menos 6 caracteres.'; err.style.display='block'; return; }
+  if(pass!==pass2){ err.textContent='As senhas não coincidem.'; err.style.display='block'; return; }
+  var clients = getPortalClients();
+  if(clients.find(function(c){ return c.email===email; })){
+    err.textContent='Este e-mail já está cadastrado.'; err.style.display='block'; return;
+  }
+  var av = name.split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase().slice(0,2)||'??';
+  var id = 'cli_'+Date.now();
+
+  // Cria o cliente também no painel admin (tabela S.clients) para que apareça na lista
+  var adminState = getAdminState();
+  var adminClientId = 'acli_'+Date.now();
+  adminState.clients.unshift({
+    id: adminClientId,
+    name: name,
+    tel: tel,
+    email: email,
+    city: '',
+    status: 'ativo',
+    notes: 'Cadastrado via Portal do Cliente',
+    since: tod()
+  });
+  lsSet(NXB_KEY, adminState);
+
+  var newClient = { id:id, name:name, email:email, tel:tel, av:av, pass:hashPass(pass), adminClientId:adminClientId };
+  clients.push(newClient);
+  savePortalClients(clients);
+  CP = newClient;
+  lsSet('nxb_session', { id: CP.id });
+  showToast('Conta criada com sucesso!');
+  startPortal();
+}
+
+function doForgot(){
+  var email = document.getElementById('f-email').value.trim().toLowerCase();
+  var err   = document.getElementById('forgot-err');
+  var ok    = document.getElementById('forgot-ok');
+  err.style.display='none'; ok.style.display='none';
+  if(!email){ err.textContent='Informe o e-mail.'; err.style.display='block'; return; }
+  var clients = getPortalClients();
+  var found = clients.find(function(c){ return c.email===email; });
+  // Sempre exibe mensagem genérica (segurança)
+  ok.textContent='Se este e-mail estiver cadastrado, você receberá as instruções em breve.';
+  ok.style.display='block';
+  document.getElementById('f-email').value='';
+  // PRONTO PARA INTEGRAÇÃO: aqui chamaria uma API de email com o found.id
+}
+
+function clientLogout(){
+  CP = null;
+  lsSet('nxb_session', null);
+  document.getElementById('SC_DASH').classList.remove('active');
+  document.getElementById('SC_AUTH').classList.add('active');
+  switchTab('login');
+  document.getElementById('l-email').value='';
+  document.getElementById('l-pass').value='';
+}
+
+// Hash simples (não criptográfico, mas suficiente para localStorage demo)
+function hashPass(p){
+  var h=0; for(var i=0;i<p.length;i++) h=((h<<5)-h)+p.charCodeAt(i)|0;
+  return 'h'+Math.abs(h).toString(36);
+}
+
+function startPortal(){
+  // Carrega dados do cliente
+  var initials = CP.av || CP.name.slice(0,2).toUpperCase();
+  document.getElementById('tb-av').textContent   = initials;
+  document.getElementById('tb-name').textContent  = CP.name;
+  document.getElementById('tb-email').textContent = CP.email;
+  document.getElementById('user-info-desktop').style.display = 'block';
+  var h = new Date().getHours();
+  var g = h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  document.getElementById('greet-msg').textContent = g+', '+CP.name.split(' ')[0]+'!';
+
+  document.getElementById('SC_AUTH').classList.remove('active');
+  document.getElementById('SC_DASH').classList.add('active');
+
+  // Sinc mobile nav
+  document.getElementById('mobileNav').style.display = window.innerWidth<=768 ? 'flex':'none';
+
+  dashNav('inicio', null);
+  startNewBooking();
+}
+
+// ══════════════════════════════════════════════════
+// NAVEGAÇÃO DO DASHBOARD
+// ══════════════════════════════════════════════════
+function dashNav(pg, el){
+  document.querySelectorAll('.dash-pg').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.dash-navbtn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('pg-'+pg).classList.add('active');
+  if(el){ el.classList.add('active'); }
+  // Sincroniza ambas as navs (desktop + mobile)
+  document.querySelectorAll('.dash-navbtn').forEach(function(b){
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+pg+"'")) b.classList.add('active');
+  });
+  if(pg==='inicio')    renderInicio();
+  if(pg==='agenda')    renderAgenda();
+  if(pg==='historico') renderHistorico();
+  if(pg==='agendar')   { startNewBooking(); }
+}
+
+// ══════════════════════════════════════════════════
+// DADOS DO CLIENTE LOGADO
+// ══════════════════════════════════════════════════
+function getMyAppts(){
+  var s = getAdminState();
+  // Busca por adminClientId ou por email/nome
+  return s.appts.filter(function(a){
+    return a.cid === CP.adminClientId ||
+           (a.cid && s.clients.find(function(c){ return c.id===a.cid && c.email===CP.email; }));
+  });
+}
+
+function tod(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtD(s){ if(!s)return'—'; var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+var MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var MNC=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+var statusBadge={agendado:'bb',confirmado:'bg',concluido:'bp',cancelado:'br'};
+var statusLabel={agendado:'Agendado',confirmado:'Confirmado',concluido:'Concluído',cancelado:'Cancelado'};
+
+function apptCard(a){
+  var parts = (a.date||'').split('-');
+  var day = parts[2]||'?', mon = parts[1]||'?';
+  var monName = MNC[parseInt(mon,10)-1]||'';
+  var past = a.date < tod();
+  return '<div class="appt-item">'
+    +'<div class="appt-date-box"><div class="appt-date-d">'+day+'</div><div class="appt-date-m">'+monName+'</div></div>'
+    +'<div class="appt-info"><div class="appt-svc">'+(a.svc||'Serviço')+'</div>'
+    +'<div class="appt-meta"><i class="ti ti-clock" style="font-size:11px"></i> '+a.time
+    +(past?' · <span style="color:var(--text3)">'+fmtD(a.date)+'</span>':' · '+fmtD(a.date))+'</div></div>'
+    +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">'
+    +'<span class="badge '+(statusBadge[a.status]||'bb')+'">'+(statusLabel[a.status]||a.status)+'</span>'
+    +'<div class="appt-val">R$ '+parseFloat(a.val||0).toFixed(2)+'</div>'
+    +'</div></div>';
+}
+
+// ══════════════════════════════════════════════════
+// PG INÍCIO
+// ══════════════════════════════════════════════════
+function renderInicio(){
+  var all = getMyAppts();
+  var now = tod();
+  var prox = all.filter(function(a){ return a.date>=now && a.status!=='cancelado'; })
+                .sort(function(a,b){ return (a.date+a.time)>(b.date+b.time)?1:-1; });
+  var conc = all.filter(function(a){ return a.status==='concluido'; });
+
+  document.getElementById('st-prox').textContent  = prox.length;
+  document.getElementById('st-conc').textContent  = conc.length;
+  document.getElementById('st-total').textContent = all.length;
+
+  var proxEl = document.getElementById('home-proximos');
+  if(prox.length){
+    proxEl.innerHTML = prox.slice(0,3).map(apptCard).join('');
+  } else {
+    proxEl.innerHTML = '<div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento futuro</p>'
+      +'<small><button class="link-btn" onclick="dashNav(\'agendar\',null)">Agendar agora</button></small></div>';
+  }
+
+  var ultEl = document.getElementById('home-ultimos');
+  var past = all.filter(function(a){ return a.date<now||a.status==='concluido'; })
+                .sort(function(a,b){ return (a.date+a.time)>(b.date+b.time)?-1:1; });
+  if(past.length){
+    ultEl.innerHTML = past.slice(0,3).map(apptCard).join('');
+  } else {
+    ultEl.innerHTML = '<div class="empty"><i class="ti ti-history"></i><p>Nenhum histórico ainda</p></div>';
+  }
+}
+
+// ══════════════════════════════════════════════════
+// PG MEUS AGENDAMENTOS
+// ══════════════════════════════════════════════════
+function renderAgenda(){
+  var all  = getMyAppts();
+  var now  = tod();
+  var list = all.filter(function(a){ return a.date>=now && a.status!=='cancelado'; })
+                .sort(function(a,b){ return (a.date+a.time)>(b.date+b.time)?1:-1; });
+  var el   = document.getElementById('agenda-list');
+  if(list.length){
+    el.innerHTML = list.map(apptCard).join('');
+  } else {
+    el.innerHTML = '<div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento ativo</p>'
+      +'<small><button class="link-btn" onclick="dashNav(\'agendar\',null)">Fazer um agendamento</button></small></div>';
+  }
+}
+
+// ══════════════════════════════════════════════════
+// PG HISTÓRICO
+// ══════════════════════════════════════════════════
+function renderHistorico(){
+  var all  = getMyAppts();
+  var now  = tod();
+  var list = all.sort(function(a,b){ return (a.date+a.time)>(b.date+b.time)?-1:1; });
+  var el   = document.getElementById('historico-list');
+  if(list.length){
+    var fut  = list.filter(function(a){ return a.date>=now; });
+    var past = list.filter(function(a){ return a.date<now; });
+    var html = '';
+    if(fut.length){
+      html += '<div class="section-title">Futuros</div>';
+      html += fut.map(apptCard).join('');
+    }
+    if(past.length){
+      html += '<div class="section-title" style="margin-top:'+(fut.length?'20px':'0')+'">Anteriores</div>';
+      html += past.map(apptCard).join('');
+    }
+    el.innerHTML = html;
+  } else {
+    el.innerHTML = '<div class="empty"><i class="ti ti-history"></i><p>Sem histórico disponível</p></div>';
+  }
+}
+
+// ══════════════════════════════════════════════════
+// FLUXO DE AGENDAMENTO (4 steps)
+// ══════════════════════════════════════════════════
+var BOOK = {
+  svcIdx: null,
+  svcName: '',
+  svcPrice: 0,
+  date: '',
+  time: '',
+  calY: new Date().getFullYear(),
+  calM: new Date().getMonth()
+};
+var GENERATED_SLOTS = ['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00'];
+
+function startNewBooking(){
+  BOOK = { svcIdx:null, svcName:'', svcPrice:0, date:'', time:'', calY:new Date().getFullYear(), calM:new Date().getMonth() };
+  document.getElementById('confirm-view').style.display='block';
+  document.getElementById('success-view').style.display='none';
+  goStep(1, true);
+}
+
+function goStep(n, force){
+  // Validações
+  if(!force){
+    if(n===2 && BOOK.svcIdx===null){ showToast('Selecione um serviço.','err'); return; }
+    if(n===3 && !BOOK.date){ showToast('Selecione uma data.','err'); return; }
+    if(n===4 && !BOOK.time){ showToast('Selecione um horário.','err'); return; }
+  }
+  [1,2,3,4].forEach(function(i){
+    document.getElementById('book-step-'+i).classList.remove('active');
+    var dot = document.getElementById('dot-'+i);
+    dot.classList.remove('active','done');
+    if(i<n){ dot.classList.add('done'); }
+    else if(i===n){ dot.classList.add('active'); }
+    if(i<4){
+      var line = document.getElementById('line-'+i+(i+1));
+      if(line) line.classList.toggle('done', i<n);
+    }
+  });
+  document.getElementById('book-step-'+n).classList.add('active');
+
+  if(n===1){ stopSlotRefresh(); renderSvcGrid(); }
+  if(n===2){ stopSlotRefresh(); renderCalMini(); }
+  if(n===3){ renderTimeGrid(); startSlotRefresh(); }
+  if(n===4){ stopSlotRefresh(); renderConfirm(); }
+}
+
+// ─── STEP 1: SERVIÇOS ───
+function renderSvcGrid(){
+  var s = getAdminState();
+  var svcs = s.svcs || [];
+  if(!svcs.length){
+    document.getElementById('svc-grid').innerHTML='<div class="empty"><i class="ti ti-scissors"></i><p>Nenhum serviço disponível</p></div>';
+    return;
+  }
+  document.getElementById('svc-grid').innerHTML = svcs.map(function(svc,i){
+    var sel = BOOK.svcIdx===i;
+    return '<div class="svc-card'+(sel?' selected':'')+'" onclick="selectSvc('+i+')">'
+      +'<div class="svc-card-name">'+svc.n+'</div>'
+      +'<div class="svc-card-price">R$ '+parseFloat(svc.p).toFixed(2)+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function selectSvc(idx){
+  BOOK.svcIdx = idx;
+  var s = getAdminState();
+  var svc = s.svcs[idx];
+  BOOK.svcName  = svc.n;
+  BOOK.svcPrice = svc.p;
+  document.querySelectorAll('.svc-card').forEach(function(c,i){ c.classList.toggle('selected', i===idx); });
+}
+
+// ─── STEP 2: CALENDÁRIO ───
+function renderCalMini(){
+  var y=BOOK.calY, m=BOOK.calM;
+  document.getElementById('cal-label').textContent = MN[m]+' '+y;
+  var first=new Date(y,m,1).getDay();
+  var days=new Date(y,m+1,0).getDate();
+  var now=new Date(); var todayY=now.getFullYear(), todayM=now.getMonth(), todayD=now.getDate();
+  var html='';
+  // Dias do mês anterior
+  for(var i=0;i<first;i++){
+    var dd=new Date(y,m,-first+1+i);
+    html+='<div class="cal-mini-day other disabled">'+dd.getDate()+'</div>';
+  }
+  for(var d=1;d<=days;d++){
+    var ds=y+'-'+pad(m+1)+'-'+pad(d);
+    var isToday=(y===todayY&&m===todayM&&d===todayD);
+    var isPast=(ds<tod());
+    var isSel=(ds===BOOK.date);
+    var cls='cal-mini-day'+(isToday?' today':'')+(isSel?' selected':'')+(isPast?' disabled':'');
+    html+='<div class="'+cls+'" onclick="selectDate(\''+ds+'\')">'+d+'</div>';
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+
+function calPrev(){ if(BOOK.calM===0){BOOK.calM=11;BOOK.calY--;}else BOOK.calM--; renderCalMini(); }
+function calNext(){ if(BOOK.calM===11){BOOK.calM=0;BOOK.calY++;}else BOOK.calM++; renderCalMini(); }
+
+function selectDate(ds){
+  BOOK.date = ds; BOOK.time = '';
+  renderCalMini();
+}
+
+// ─── STEP 3: HORÁRIOS ───
+function getOccupied(){
+  var s = getAdminState();
+  return s.appts.filter(function(a){
+    return a.date===BOOK.date && a.status!=='cancelado';
+  }).map(function(a){ return a.time; });
+}
+
+function renderTimeGrid(){
+  var occupied = getOccupied();
+  if(BOOK.time && occupied.indexOf(BOOK.time)>=0){
+    BOOK.time='';
+    showToast('O horário selecionado foi ocupado. Escolha outro.','err');
+  }
+  document.getElementById('step3-sub').textContent='Horários disponíveis para '+fmtD(BOOK.date);
+  document.getElementById('time-grid').innerHTML = GENERATED_SLOTS.map(function(slot){
+    var isOcc = occupied.indexOf(slot)>=0;
+    var isSel = slot===BOOK.time;
+    return '<div class="time-slot'+(isOcc?' occupied':'')+(isSel?' selected':'')+'" onclick="selectTime(\'' +slot+ '\')" title="'+(isOcc?'Ocupado':slot)+'">'+slot+(isOcc?' <i class="ti ti-lock" style="font-size:9px;opacity:.6"></i>':'')+'</div>';
+  }).join('');
+}
+
+var _slotTimer=null;
+function startSlotRefresh(){ stopSlotRefresh(); _slotTimer=setInterval(function(){ if(document.getElementById('book-step-3').classList.contains('active')) renderTimeGrid(); },8000); }
+function stopSlotRefresh(){ clearInterval(_slotTimer); _slotTimer=null; }
+
+function selectTime(slot){
+  var occupied = getOccupied();
+  if(occupied.indexOf(slot)>=0){
+    showToast('Este horário acabou de ser ocupado. Escolha outro.','err');
+    renderTimeGrid();
+    return;
+  }
+  BOOK.time = slot;
+  renderTimeGrid();
+}
+
+
+// ─── STEP 4: CONFIRMAÇÃO ───
+function renderConfirm(){
+  document.getElementById('cf-svc').textContent  = BOOK.svcName;
+  document.getElementById('cf-date').textContent = fmtD(BOOK.date);
+  document.getElementById('cf-time').textContent = BOOK.time;
+  document.getElementById('cf-val').textContent  = 'R$ '+parseFloat(BOOK.svcPrice).toFixed(2);
+}
+
+function confirmBooking(){
+  var s = getAdminState();
+  // Verificação final de conflito
+  var conflict = s.appts.find(function(a){
+    return a.date===BOOK.date && a.time===BOOK.time && a.status!=='cancelado';
+  });
+  if(conflict){ showToast('Este horário foi ocupado agora. Escolha outro.','err'); goStep(3); return; }
+
+  var newId = 'p'+Date.now();
+  var appt = {
+    id: newId,
+    cid: CP.adminClientId,
+    cname: CP.name,
+    svc: BOOK.svcName,
+    date: BOOK.date,
+    time: BOOK.time,
+    val: parseFloat(BOOK.svcPrice)||0,
+    status: 'agendado',
+    notes: 'Agendado pelo Portal do Cliente'
+  };
+
+  s.appts.unshift(appt);
+  saveToAdmin(s.appts, s.clients);
+
+  // Exibe sucesso
+  document.getElementById('ok-svc').textContent  = BOOK.svcName;
+  document.getElementById('ok-date').textContent = fmtD(BOOK.date);
+  document.getElementById('ok-time').textContent = BOOK.time;
+  document.getElementById('ok-val').textContent  = 'R$ '+parseFloat(BOOK.svcPrice).toFixed(2);
+  document.getElementById('confirm-view').style.display='none';
+  document.getElementById('success-view').style.display='block';
+  // Atualiza indicadores de step para done
+  [1,2,3,4].forEach(function(i){ document.getElementById('dot-'+i).classList.add('done'); document.getElementById('dot-'+i).classList.remove('active'); });
+}
+
+// ══════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════
+var _t=null;
+function showToast(msg, type){
+  var el=document.getElementById('toast');
+  var isErr=(type==='err');
+  el.style.background=isErr?'rgba(239,68,68,.15)':'rgba(30,30,50,.95)';
+  el.style.border='1px solid '+(isErr?'rgba(239,68,68,.35)':'rgba(60,60,90,.8)');
+  el.style.color=isErr?'var(--red)':'var(--text)';
+  el.innerHTML='<i class="ti ti-'+(isErr?'alert-circle':'check')+'" style="color:'+(isErr?'var(--red)':'var(--green)')+'"></i> '+msg;
+  el.style.opacity='1';
+  clearTimeout(_t);
+  _t=setTimeout(function(){ el.style.opacity='0'; },2800);
+}
+
+// ══════════════════════════════════════════════════
+// INICIALIZAÇÃO
+// ══════════════════════════════════════════════════
+(function init(){
+  // Verifica sessão ativa
+  var sess = lsGet('nxb_session');
+  if(sess && sess.id){
+    var clients = getPortalClients();
+    var found = clients.find(function(c){ return c.id===sess.id; });
+    if(found){ CP=found; startPortal(); return; }
+  }
+  // Sem sessão: mostra tela de auth
+  document.getElementById('SC_AUTH').classList.add('active');
+
+  // Ajuste responsivo
+  window.addEventListener('resize', function(){
+    var mn = document.getElementById('mobileNav');
+    if(mn) mn.style.display = window.innerWidth<=768?'flex':'none';
+  });
+})();
+</script>
+</body>
+</html>
